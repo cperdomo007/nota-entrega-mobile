@@ -38,6 +38,14 @@ class _BudgetApi extends Api {
   Future<Json> get(String path, [Json? query]) async => switch (path) {
     'dashboard' => {'clients': 0, 'products': 0, 'notes': 0},
     'budgets/2' => data,
+    'config' => {'ivaRate': '16.00'},
+    'notes/next-number' => {'noteNumber': '311020261500'},
+    'products/987654321' => {
+      'id': 987654321,
+      'name': 'Producto del catálogo',
+      'price': '25.00',
+      'hasSerial': true,
+    },
     _ => throw StateError(path),
   };
   @override
@@ -90,6 +98,17 @@ void main() {
           .first,
     );
     expect(find.text('Generar y compartir PDF'), findsOneWidget);
+    await tester.ensureVisible(find.text('Crear Nota de Entrega'));
+    await tester.tap(find.text('Crear Nota de Entrega'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nueva nota'), findsOneWidget);
+    expect(find.text('Cliente de prueba'), findsOneWidget);
+    expect(find.text('Producto del catálogo × 1'), findsOneWidget);
+    expect(find.text('311020261500'), findsOneWidget);
+    await tester.tap(find.text('Producto del catálogo × 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('10.00'), findsOneWidget);
+    expect(find.textContaining('Serial'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }

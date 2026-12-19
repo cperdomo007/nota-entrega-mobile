@@ -109,7 +109,7 @@ export async function createApp(pool, { requireHttps = true, now = () => new Dat
     res.json(row);
   });
   routes.get('/config',async(_req,res) => {
-    const [[row]] = await pool.query('SELECT businessName,ivaRate FROM company_config ORDER BY id LIMIT 1');
+    const [[row]] = await pool.query('SELECT businessName,ivaRate,logoDataUrl FROM company_config ORDER BY id LIMIT 1');
     res.json(row || {ivaRate:'16.00'});
   });
   for (const [path,table,fields,filter] of [
@@ -130,7 +130,7 @@ export async function createApp(pool, { requireHttps = true, now = () => new Dat
     const id=z.coerce.number().int().positive().parse(req.params.id);
     const entity=await transaction(pool,db=>readEntity(db,kind,id,true));
     if (['notes','budgets'].includes(kind)) {
-      const [[company]]=await pool.query('SELECT businessName,rif,address,phone1,phone2,email,website FROM company_config ORDER BY id LIMIT 1');
+      const [[company]]=await pool.query('SELECT businessName,rif,address,phone1,phone2,email,website,logoDataUrl FROM company_config ORDER BY id LIMIT 1');
       return res.json({...entity.json,company:company||{},companyName:company?.businessName||''});
     }
     res.json(entity.json);

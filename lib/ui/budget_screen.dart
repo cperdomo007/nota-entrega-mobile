@@ -92,6 +92,12 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
             Text('Observaciones: ${data['observations'] ?? ''}'),
             const SizedBox(height: 24),
             FilledButton.icon(
+              onPressed: () => context.push('/budgets/${budget.id}/new-note'),
+              icon: const Icon(Icons.local_shipping_outlined),
+              label: const Text('Crear Nota de Entrega'),
+            ),
+            const SizedBox(height: 8),
+            FilledButton.icon(
               onPressed: sharing
                   ? null
                   : () async {

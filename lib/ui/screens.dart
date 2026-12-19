@@ -182,16 +182,24 @@ class DashboardScreen extends ConsumerStatefulWidget {
 
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   late Future<Json> future;
+  late final Future<Json> company;
   @override
   void initState() {
     super.initState();
     future = ref.read(apiProvider).get('dashboard');
+    company = ref.read(apiProvider).get('config');
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const ApplicationBranding(compact: true),
+      title: FutureBuilder<Json>(
+        future: company,
+        builder: (_, snapshot) => ApplicationBranding(
+          compact: true,
+          logoDataUrl: snapshot.data?['logoDataUrl'],
+        ),
+      ),
       toolbarHeight: 72,
       actions: [
         IconButton(
@@ -565,7 +573,13 @@ class _NoteScreenState extends ConsumerState<NoteScreen> {
 class CreateNoteScreen extends ConsumerStatefulWidget {
   final bool budget;
   final int? id;
-  const CreateNoteScreen({super.key, this.budget = false, this.id});
+  final int? sourceBudgetId;
+  const CreateNoteScreen({
+    super.key,
+    this.budget = false,
+    this.id,
+    this.sourceBudgetId,
+  });
   @override
   ConsumerState<CreateNoteScreen> createState() => _CreateNoteScreenState();
 }
@@ -595,29 +609,65 @@ class _CreateNoteScreenState extends ConsumerState<CreateNoteScreen> {
   Future<void> initialize() async {
     final api = ref.read(apiProvider);
     final config = await api.get('config');
+    if (!mounted) return;
     rateBps = cents(config['ivaRate'] ?? '16.00');
     if (widget.id == null) {
       final next = await api.get('$kind/next-number');
+      if (!mounted) return;
       number.text =
           next[widget.budget ? 'budgetNumber' : 'noteNumber'] as String;
+      if (widget.sourceBudgetId case final sourceId?) {
+        final source = await api.budget(sourceId);
+        final productIds = source.lines
+            .map((line) => line['productId'] as int?)
+            .whereType<int>()
+            .toSet();
+        final products = Map.fromEntries(
+          await Future.wait(
+            productIds.map((id) async {
+              try {
+                return MapEntry(
+                  id,
+                  Product.fromJson(await api.get('products/$id')),
+                );
+              } on DioException catch (failure) {
+                if (failure.response?.statusCode != 404) rethrow;
+                return MapEntry<int, Product?>(id, null);
+              }
+            }),
+          ),
+        );
+        if (!mounted) return;
+        loadClient(source.data);
+        lines
+          ..clear()
+          ..addAll(
+            source.lines.map((raw) {
+              final price = cents(raw['unitPrice']);
+              final product =
+                  products[raw['productId']] ??
+                  Product(
+                    0,
+                    documentLineDescription(raw, budget: true),
+                    price,
+                    '',
+                    'UN',
+                    false,
+                  );
+              return DraftLine(product, raw['quantity'] as int, price, []);
+            }),
+          );
+      }
     } else {
       final data = await api.get('$kind/${widget.id}');
+      if (!mounted) return;
       version = data['_version'] as String;
       number.text =
           data[widget.budget ? 'budgetNumber' : 'noteNumber'] as String;
       date = DateTime.parse(
         data[widget.budget ? 'budgetDate' : 'noteDate'] as String,
       );
-      client = Client(
-        0,
-        data['clientName'] as String,
-        '${data['clientRif'] ?? ''}',
-        '${data['clientAddress'] ?? ''}',
-        '${data['clientPhone'] ?? ''}',
-        '${data['clientContact'] ?? ''}',
-      );
-      applyIva = data['applyIVA'] == true;
-      observations.text = '${data['observations'] ?? ''}';
+      loadClient(data);
       delivered.text = '${data['deliveredBy'] ?? ''}';
       received.text = '${data['receivedBy'] ?? ''}';
       lines.clear();
@@ -644,6 +694,19 @@ class _CreateNoteScreenState extends ConsumerState<CreateNoteScreen> {
     }
   }
 
+  void loadClient(Json data) {
+    client = Client(
+      0,
+      data['clientName'] as String,
+      '${data['clientRif'] ?? ''}',
+      '${data['clientAddress'] ?? ''}',
+      '${data['clientPhone'] ?? ''}',
+      '${data['clientContact'] ?? ''}',
+    );
+    applyIva = data['applyIVA'] == true;
+    observations.text = '${data['observations'] ?? ''}';
+  }
+
   @override
   void dispose() {
     for (final c in [number, observations, delivered, received]) {
@@ -667,6 +730,13 @@ class _CreateNoteScreenState extends ConsumerState<CreateNoteScreen> {
   }
 
   Future<void> save() async {
+    if (!widget.budget && lines.any((line) => line.product.id == 0)) {
+      showError(
+        context,
+        'Asocia un producto a cada línea pendiente o quítala.',
+      );
+      return;
+    }
     final error = validateLines(lines);
     if (client == null || number.text.trim().isEmpty || error != null) {
       showError(context, error ?? 'Selecciona un cliente y un número de nota');
@@ -808,12 +878,23 @@ class _CreateNoteScreenState extends ConsumerState<CreateNoteScreen> {
                 for (var i = 0; i < lines.length; i++)
                   ListTile(
                     onTap: () async {
+                      var line = lines[i];
+                      if (!widget.budget && line.product.id == 0) {
+                        final raw = await pickEntity(context, ref, 'products');
+                        if (raw == null || !context.mounted) return;
+                        line = DraftLine(
+                          Product.fromJson(raw),
+                          line.quantity,
+                          line.priceCents,
+                          [],
+                        );
+                      }
                       final edited = await showDialog<DraftLine>(
                         context: context,
                         builder: (_) => LineDialog(
-                          product: lines[i].product,
+                          product: line.product,
                           budget: widget.budget,
-                          initial: lines[i],
+                          initial: line,
                         ),
                       );
                       if (edited != null && mounted) {
@@ -824,7 +905,9 @@ class _CreateNoteScreenState extends ConsumerState<CreateNoteScreen> {
                       '${lines[i].description} × ${lines[i].quantity}',
                     ),
                     subtitle: Text(
-                      '${money(lines[i].total)} · ${lines[i].serials.join(', ')}',
+                      !widget.budget && lines[i].product.id == 0
+                          ? 'Toca para asociar un producto'
+                          : '${money(lines[i].total)} · ${lines[i].serials.join(', ')}',
                     ),
                     trailing: IconButton(
                       tooltip: 'Quitar producto',

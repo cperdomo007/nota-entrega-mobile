@@ -33,6 +33,9 @@ test('MySQL authentication, rotation, permissions, shared data and atomic note i
     const logged=await request('auth/login',{method:'POST',data:{email,password}});
     assert.equal(logged.status,200); assert.equal(logged.body.user.email,email);
     const {accessToken:access,refreshToken:refresh}=logged.body;
+    const logo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jX2cAAAAASUVORK5CYII=';
+    await pool.execute('UPDATE company_config SET logoDataUrl=? ORDER BY id LIMIT 1',[logo]);
+    assert.equal((await request('config',{access})).body.logoDataUrl,logo);
     const [[stored]]=await pool.execute('SELECT accessHash,refreshHash FROM mobile_sessions WHERE userId=?',[user.insertId]);
     assert.notEqual(stored.accessHash,access); assert.notEqual(stored.refreshHash,refresh);
     assert.equal((await request('auth/me',{access})).status,200);
@@ -50,6 +53,7 @@ test('MySQL authentication, rotation, permissions, shared data and atomic note i
     assert.equal(detail.subtotal,'100.25'); assert.equal(detail.ivaAmount,'16.04'); assert.equal(detail.total,'116.29');
     assert.deepEqual(detail.lines[0].serials,['SERIAL-'+suffix]);
     assert.equal(detail.company.businessName,'Test Company');
+    assert.equal(detail.company.logoDataUrl,logo);
     assert.equal(detail.company.rif,'J-00000000-0'); assert.equal(detail.company.address,'Test Address');
     // A historical/manual budget line must not depend on a current product.
     const [budget]=await pool.execute('INSERT INTO budgets (budgetNumber,budgetDate,clientName,subtotal,applyIVA,ivaAmount,total,observations) VALUES (?,?,?,?,?,?,?,?)',
@@ -62,6 +66,7 @@ test('MySQL authentication, rotation, permissions, shared data and atomic note i
     const quote=await request(`budgets/${budget.insertId}`,{access});
     assert.equal(quote.status,200); assert.equal(quote.body.company.businessName,'Test Company');
     assert.equal(quote.body.company.email,'test@example.com');
+    assert.equal(quote.body.company.logoDataUrl,logo);
     assert.equal(quote.body.total,'100.25'); assert.equal(quote.body.applyIVA,false);
     assert.equal(quote.body.lines[0].description,'Historical manual description');
     assert.equal(quote.body.lines[0].productId,null);

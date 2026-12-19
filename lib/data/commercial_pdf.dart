@@ -1,10 +1,12 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../domain/models.dart';
+import '../domain/company_logo.dart';
 
 // IDs/barcodes are persistence/search fields, never printable fallbacks.
 String documentLineDescription(Json line, {required bool budget}) {
@@ -60,7 +62,7 @@ pw.Widget _box(String label, Object? value) => pw.Container(
   ),
 );
 
-pw.Widget _header(Json d, pw.ImageProvider logo, bool budget) {
+pw.Widget _header(Json d, pw.ImageProvider? logo, bool budget) {
   final company =
       (d['company'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
   final phones = [
@@ -84,12 +86,14 @@ pw.Widget _header(Json d, pw.ImageProvider logo, bool budget) {
                 width: budget ? 150 : 170,
                 child: pw.Align(
                   alignment: pw.Alignment.centerLeft,
-                  child: pw.Image(
-                    logo,
-                    width: 125,
-                    height: 58,
-                    fit: pw.BoxFit.contain,
-                  ),
+                  child: logo == null
+                      ? pw.Text(_text(company['businessName']))
+                      : pw.Image(
+                          logo,
+                          width: 125,
+                          height: 58,
+                          fit: pw.BoxFit.contain,
+                        ),
                 ),
               ),
               pw.SizedBox(width: 28),
@@ -375,6 +379,39 @@ pw.Widget _signatures(Json d) {
   );
 }
 
+Future<pw.ImageProvider?> _pdfLogo(Object? value) async {
+  final bytes = companyLogoBytes(value);
+  if (bytes == null) return null;
+  try {
+    final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+    final codec = await ui.instantiateImageCodecWithSize(
+      buffer,
+      getTargetSize: (width, height) {
+        final scale = math.min(1.0, 600 / math.max(width, height));
+        return ui.TargetImageSize(
+          width: math.max(1, (width * scale).round()),
+          height: math.max(1, (height * scale).round()),
+        );
+      },
+    );
+    try {
+      final frame = await codec.getNextFrame();
+      try {
+        final png = await frame.image.toByteData(
+          format: ui.ImageByteFormat.png,
+        );
+        return png == null ? null : pw.MemoryImage(png.buffer.asUint8List());
+      } finally {
+        frame.image.dispose();
+      }
+    } finally {
+      codec.dispose();
+    }
+  } catch (_) {
+    return null;
+  }
+}
+
 Future<Uint8List> buildCommercialPdf(Json d, {required bool budget}) async {
   final regular = pw.Font.ttf(
     await rootBundle.load('assets/fonts/Roboto-Regular.ttf'),
@@ -382,10 +419,7 @@ Future<Uint8List> buildCommercialPdf(Json d, {required bool budget}) async {
   final bold = pw.Font.ttf(
     await rootBundle.load('assets/fonts/Roboto-Bold.ttf'),
   );
-  final logo = pw.MemoryImage(
-    (await rootBundle.load('assets/branding/sumisistemas.jpg')).buffer
-        .asUint8List(),
-  );
+  final logo = await _pdfLogo((d['company'] as Map?)?['logoDataUrl']);
   final pdf = pw.Document(
     title:
         '${budget ? 'Presupuesto' : 'Nota de entrega'} ${d[budget ? 'budgetNumber' : 'noteNumber']}',

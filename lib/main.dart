@@ -60,6 +60,12 @@ class _NotaEntregaAppState extends ConsumerState<NotaEntregaApp> {
           path: '/notes/new',
           builder: (_, _) => const CreateNoteScreen(),
         ),
+        GoRoute(
+          path: '/budgets/:id/new-note',
+          builder: (_, state) => CreateNoteScreen(
+            sourceBudgetId: int.tryParse(state.pathParameters['id']!) ?? -1,
+          ),
+        ),
         for (final kind in ['clients', 'products'])
           GoRoute(
             path: '/$kind/new',
