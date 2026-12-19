@@ -84,20 +84,21 @@ pw.Widget _header(Json d, pw.ImageProvider? logo, bool budget) {
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
               pw.SizedBox(
-                width: budget ? 150 : 170,
+                width: 170,
                 child: pw.Align(
-                  alignment: pw.Alignment.centerLeft,
+                  alignment: pw.Alignment.topLeft,
                   child: logo == null
                       ? pw.SizedBox()
                       : pw.Image(
                           logo,
-                          width: 125,
-                          height: 58,
+                          width: 170,
+                          height: 68,
                           fit: pw.BoxFit.contain,
+                          alignment: pw.Alignment.topLeft,
                         ),
                 ),
               ),
-              pw.SizedBox(width: 28),
+              pw.SizedBox(width: 24),
               pw.Expanded(
                 child: pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
