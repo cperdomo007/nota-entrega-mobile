@@ -102,16 +102,20 @@ pw.Widget _header(Json d, pw.ImageProvider? logo, bool budget) {
                 child: pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    if (businessName.isNotEmpty) ...[
-                      pw.Text(
-                        businessName,
-                        style: pw.TextStyle(
-                          fontSize: 11,
-                          fontWeight: pw.FontWeight.bold,
+                    if (businessName.isNotEmpty)
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.only(bottom: 3),
+                        child: pw.RichText(
+                          textAlign: pw.TextAlign.left,
+                          text: pw.TextSpan(
+                            text: businessName,
+                            style: pw.TextStyle(
+                              fontSize: 11,
+                              fontWeight: pw.FontWeight.bold,
+                            ),
+                          ),
                         ),
                       ),
-                      pw.SizedBox(height: 3),
-                    ],
                     _label(budget ? 'Rif:' : 'R.I.F:', company['rif']),
                     _label('Dirección Fiscal:', company['address']),
                     _label('Teléfonos:', phones),

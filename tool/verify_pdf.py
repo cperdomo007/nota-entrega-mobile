@@ -23,6 +23,16 @@ for kind in ('nota-entrega', 'presupuesto'):
     assert 'ventas@example.com' in text and 'Avenida Principal' in text, kind
     assert text.count('SUMISISTEMAS, C.A.') == 1, kind
     assert text.index('SUMISISTEMAS, C.A.') < text.index('J-00000000-0'), kind
+    header_positions = {}
+
+    def record_header(fragment, cm, tm, *_):
+        for key in ('SUMISISTEMAS,', 'Rif:', 'R.I.F:'):
+            if fragment.startswith(key):
+                header_positions.setdefault(key, cm[0] * tm[4] + cm[2] * tm[5] + cm[4])
+
+    reader.pages[0].extract_text(visitor_text=record_header)
+    rif_label = 'Rif:' if kind == 'presupuesto' else 'R.I.F:'
+    assert abs(header_positions['SUMISISTEMAS,'] - header_positions[rif_label]) < 0.5, kind
 
 assert 'NOTA DE ENTREGA' in documents['nota-entrega'][1]
 assert '30-10-2026' in documents['nota-entrega'][1]
