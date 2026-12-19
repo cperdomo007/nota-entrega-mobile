@@ -109,6 +109,7 @@ export async function createApp(pool, { requireHttps = true, now = () => new Dat
     res.json(row);
   });
   routes.get('/config',async(_req,res) => {
+    // The mobile menu uses the same logo as the document headers.
     const [[row]] = await pool.query('SELECT businessName,ivaRate,logoDataUrl FROM company_config ORDER BY id LIMIT 1');
     res.json(row || {ivaRate:'16.00'});
   });
