@@ -21,6 +21,8 @@ for kind in ('nota-entrega', 'presupuesto'):
     assert '368.30' in text and '50.80' in text and '317.50' in text, kind
     assert 'J-00000000-0' in text and 'J-11111111-1' in text, kind
     assert 'ventas@example.com' in text and 'Avenida Principal' in text, kind
+    assert text.count('SUMISISTEMAS, C.A.') == 1, kind
+    assert text.index('SUMISISTEMAS, C.A.') < text.index('J-00000000-0'), kind
 
 assert 'NOTA DE ENTREGA' in documents['nota-entrega'][1]
 assert '30-10-2026' in documents['nota-entrega'][1]

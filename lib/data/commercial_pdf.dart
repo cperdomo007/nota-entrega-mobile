@@ -65,6 +65,7 @@ pw.Widget _box(String label, Object? value) => pw.Container(
 pw.Widget _header(Json d, pw.ImageProvider? logo, bool budget) {
   final company =
       (d['company'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
+  final businessName = _text(company['businessName']).trim();
   final phones = [
     company['phone1'],
     company['phone2'],
@@ -87,7 +88,7 @@ pw.Widget _header(Json d, pw.ImageProvider? logo, bool budget) {
                 child: pw.Align(
                   alignment: pw.Alignment.centerLeft,
                   child: logo == null
-                      ? pw.Text(_text(company['businessName']))
+                      ? pw.SizedBox()
                       : pw.Image(
                           logo,
                           width: 125,
@@ -101,9 +102,16 @@ pw.Widget _header(Json d, pw.ImageProvider? logo, bool budget) {
                 child: pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    if (_text(company['businessName']).isNotEmpty &&
-                        company['rif'] == null)
-                      pw.Text(_text(company['businessName'])),
+                    if (businessName.isNotEmpty) ...[
+                      pw.Text(
+                        businessName,
+                        style: pw.TextStyle(
+                          fontSize: 11,
+                          fontWeight: pw.FontWeight.bold,
+                        ),
+                      ),
+                      pw.SizedBox(height: 3),
+                    ],
                     _label(budget ? 'Rif:' : 'R.I.F:', company['rif']),
                     _label('Dirección Fiscal:', company['address']),
                     _label('Teléfonos:', phones),
