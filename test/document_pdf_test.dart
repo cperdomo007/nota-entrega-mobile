@@ -13,8 +13,7 @@ Json sampleDocument({bool budget = false}) => {
   'budgetDate': '2026-10-28',
   'company': {
     'businessName': 'SUMISISTEMAS, C.A.',
-    'logoDataUrl':
-        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jX2cAAAAASUVORK5CYII=',
+    'logoDataUrl': 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jX2cAAAAASUVORK5CYII=',
     'rif': 'J-00000000-0',
     'address': 'Calle Principal, Edificio Comercial, Barquisimeto, Lara.',
     'phone1': '0251-0000000',
