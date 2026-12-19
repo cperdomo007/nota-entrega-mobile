@@ -75,31 +75,28 @@ pw.Widget _header(Json d, pw.ImageProvider? logo, bool budget) {
     child: pw.Column(
       children: [
         pw.Container(
-          constraints: pw.BoxConstraints(minHeight: budget ? 72 : 88),
-          padding: pw.EdgeInsets.only(bottom: budget ? 12 : 16),
+          padding: const pw.EdgeInsets.only(bottom: 10),
           decoration: const pw.BoxDecoration(
             border: pw.Border(bottom: pw.BorderSide(width: .6)),
           ),
           child: pw.Row(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            crossAxisAlignment: pw.CrossAxisAlignment.center,
             children: [
-              pw.SizedBox(
-                width: 170,
-                child: pw.Align(
-                  alignment: pw.Alignment.topLeft,
+              pw.Expanded(
+                flex: budget ? 33 : 31,
+                child: pw.Center(
                   child: logo == null
                       ? pw.SizedBox()
                       : pw.Image(
                           logo,
-                          width: 170,
-                          height: 68,
+                          width: budget ? 130 : 122,
+                          height: 60,
                           fit: pw.BoxFit.contain,
-                          alignment: pw.Alignment.topLeft,
                         ),
                 ),
               ),
-              pw.SizedBox(width: 24),
               pw.Expanded(
+                flex: budget ? 67 : 69,
                 child: pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
@@ -111,7 +108,7 @@ pw.Widget _header(Json d, pw.ImageProvider? logo, bool budget) {
                           text: pw.TextSpan(
                             text: businessName,
                             style: pw.TextStyle(
-                              fontSize: 11,
+                              fontSize: 9,
                               fontWeight: pw.FontWeight.bold,
                             ),
                           ),
@@ -128,28 +125,28 @@ pw.Widget _header(Json d, pw.ImageProvider? logo, bool budget) {
             ],
           ),
         ),
-        pw.SizedBox(height: 18),
+        pw.SizedBox(height: 16),
         pw.Row(
           children: [
             pw.Expanded(
-              flex: 2,
+              flex: 68,
               child: pw.Text(
                 budget ? 'PRESUPUESTO' : 'NOTA DE ENTREGA',
                 textAlign: pw.TextAlign.center,
                 style: pw.TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 11,
                   fontWeight: pw.FontWeight.bold,
                 ),
               ),
             ),
-            pw.SizedBox(width: 18),
             pw.Expanded(
+              flex: 32,
               child: pw.Container(
                 padding: const pw.EdgeInsets.symmetric(
-                  vertical: 8,
+                  vertical: 6,
                   horizontal: 5,
                 ),
-                decoration: pw.BoxDecoration(border: pw.Border.all(width: 1.5)),
+                decoration: pw.BoxDecoration(border: pw.Border.all(width: .6)),
                 child: pw.Text(
                   'N° ${d[budget ? 'budgetNumber' : 'noteNumber']}',
                   textAlign: pw.TextAlign.center,
@@ -446,8 +443,8 @@ Future<Uint8List> buildCommercialPdf(Json d, {required bool budget}) async {
     pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
       margin: budget
-          ? const pw.EdgeInsets.fromLTRB(54, 54, 54, 40)
-          : const pw.EdgeInsets.fromLTRB(26, 9, 26, 36),
+          ? const pw.EdgeInsets.fromLTRB(54, 28, 54, 40)
+          : const pw.EdgeInsets.fromLTRB(26, 28, 26, 36),
       maxPages: 200,
       header: (_) => _header(d, logo, budget),
       footer: (context) => context.pagesCount > 1
