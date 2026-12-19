@@ -28,6 +28,17 @@ class Session extends ChangeNotifier {
   Map<String, dynamic>? user;
   String get _storageKey => 'mobile_refresh_v1_${Uri.encodeComponent(baseUrl)}';
   bool get configured => AppConfig.isHttps(baseUrl) && baseUrl.endsWith('/');
+  Future<String?> loadCompanyLogo() async {
+    if (!configured) return null;
+    try {
+      final result = await dio.get<Map<String, dynamic>>('branding');
+      final logo = result.data?['logoDataUrl'];
+      return logo is String ? logo : null;
+    } on DioException {
+      return null;
+    }
+  }
+
   Future<void> _accept(Map<String, dynamic> result) async {
     final access = result['accessToken'], refresh = result['refreshToken'];
     if (access is! String ||

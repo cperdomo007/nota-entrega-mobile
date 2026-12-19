@@ -32,7 +32,7 @@ class ApplicationBranding extends StatelessWidget {
           ),
           const SizedBox(width: 8),
         ],
-        if (!compact || logo != null)
+        if (logo != null)
           Flexible(
             flex: compact ? 0 : 1,
             child: ClipRRect(
@@ -41,22 +41,15 @@ class ApplicationBranding extends StatelessWidget {
                 color: Colors.white,
                 child: Padding(
                   padding: const EdgeInsets.all(4),
-                  child: logo == null
-                      ? Image.asset(
-                          'assets/branding/sumisistemas.jpg',
-                          width: compact ? 96 : 280,
-                          height: compact ? 44 : 124,
-                          fit: BoxFit.contain,
-                          semanticLabel: 'Sumisistemas, C.A.',
-                        )
-                      : Image.memory(
-                          logo,
-                          width: 96,
-                          height: 44,
-                          fit: BoxFit.contain,
-                          semanticLabel: 'Logo de la empresa',
-                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                        ),
+                  child: Image.memory(
+                    logo,
+                    width: compact ? 96 : 280,
+                    height: compact ? 44 : 124,
+                    cacheWidth: compact ? 288 : 840,
+                    fit: BoxFit.contain,
+                    semanticLabel: 'Logo de la empresa',
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
                 ),
               ),
             ),

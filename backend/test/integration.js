@@ -35,6 +35,7 @@ test('MySQL authentication, rotation, permissions, shared data and atomic note i
     const {accessToken:access,refreshToken:refresh}=logged.body;
     const logo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jX2cAAAAASUVORK5CYII=';
     await pool.execute('UPDATE company_config SET logoDataUrl=? ORDER BY id LIMIT 1',[logo]);
+    assert.deepEqual(await request('branding'),{status:200,body:{logoDataUrl:logo}});
     assert.equal((await request('config',{access})).body.logoDataUrl,logo);
     const [[stored]]=await pool.execute('SELECT accessHash,refreshHash FROM mobile_sessions WHERE userId=?',[user.insertId]);
     assert.notEqual(stored.accessHash,access); assert.notEqual(stored.refreshHash,refresh);

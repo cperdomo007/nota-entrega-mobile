@@ -62,8 +62,18 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
         }
         final budget = snapshot.data!;
         final data = budget.data;
+        final actionStyle = FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(64),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+        );
         return ListView(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            20,
+            20,
+            20 + MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
             Text(
               budget.number,
@@ -92,12 +102,14 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
             Text('Observaciones: ${data['observations'] ?? ''}'),
             const SizedBox(height: 24),
             FilledButton.icon(
+              style: actionStyle,
               onPressed: () => context.push('/budgets/${budget.id}/new-note'),
               icon: const Icon(Icons.local_shipping_outlined),
               label: const Text('Crear Nota de Entrega'),
             ),
             const SizedBox(height: 8),
             FilledButton.icon(
+              style: actionStyle,
               onPressed: sharing
                   ? null
                   : () async {

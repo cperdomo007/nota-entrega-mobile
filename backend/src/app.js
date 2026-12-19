@@ -32,6 +32,12 @@ export async function createApp(pool, { requireHttps = true, now = () => new Dat
   app.use('/api/mobile/v1',routes);
   const authLimit = rateLimit({windowMs:15*60000,limit:30,standardHeaders:'draft-8',legacyHeaders:false});
   const dummyHash = await hashPassword('dummy-password-not-an-account');
+  routes.get('/branding',async (_req,res) => {
+    const [[row]] = await pool.query('SELECT logoDataUrl FROM company_config ORDER BY id LIMIT 1');
+    const logo = row?.logoDataUrl;
+    res.json({logoDataUrl: typeof logo === 'string' && logo.length <= 1400000 &&
+      /^data:image\/(png|jpeg|webp|gif|bmp|x-icon|vnd\.microsoft\.icon);base64,/i.test(logo) ? logo : null});
+  });
   routes.post('/auth/login',authLimit,async (req,res) => {
     const input = loginSchema.parse(req.body);
     const result = await transaction(pool,async db => {

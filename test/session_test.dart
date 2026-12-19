@@ -21,6 +21,15 @@ class AuthAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
+    if (options.path == 'branding') {
+      return ResponseBody.fromString(
+        '{"logoDataUrl":null}',
+        200,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      );
+    }
     return ResponseBody.fromString(
       jsonEncode({
         'accessToken': access,
@@ -109,7 +118,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Ingresa un correo válido'), findsOneWidget);
     expect(find.text('Ingresa tu contraseña'), findsOneWidget);
-    expect(adapter.requests, isEmpty);
+    expect(adapter.requests.map((request) => request.path), ['branding']);
     final editor = tester.widget<EditableText>(
       find.descendant(
         of: find.widgetWithText(TextFormField, 'Contraseña'),

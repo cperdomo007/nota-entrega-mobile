@@ -37,6 +37,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final form = GlobalKey<FormState>();
   final email = TextEditingController(), password = TextEditingController();
   bool busy = false, visible = false;
+  late final Future<String?> companyLogo;
+
+  @override
+  void initState() {
+    super.initState();
+    companyLogo = ref.read(sessionProvider).loadCompanyLogo();
+  }
+
   @override
   void dispose() {
     email.dispose();
@@ -89,7 +97,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const ApplicationBranding(),
+                    FutureBuilder<String?>(
+                      future: companyLogo,
+                      builder: (_, snapshot) =>
+                          ApplicationBranding(logoDataUrl: snapshot.data),
+                    ),
                     const SizedBox(height: 24),
                     Text(
                       'Nota Entrega Mobile',
